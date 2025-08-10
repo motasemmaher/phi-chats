@@ -1,248 +1,212 @@
 # Phi Chats v2
 
-A modern chat application with 1-on-1 messaging and Twilio integration.
+A real-time chat application built with React, Node.js, and Twilio Conversations API. This project uses a monorepo structure with Nx for managing multiple applications.
 
-## Features
+## 🚀 Features
 
-### 1-on-1 Chat Management
-- **Private 1-on-1 chats**: All 1-on-1 conversations are private by default
-- **Smart user ordering**: Chats are sorted by last message date, then by creation date
-- **Automatic chat creation**: Get or create 1-on-1 chats between users seamlessly
-- **User identification**: Easily identify the other participant in 1-on-1 chats
+- Real-time messaging with Twilio Conversations
+- User authentication and profiles
+- Channel/Conversation management
+- Typing indicators
+- Message history
+- Online/offline status
+- Modern React UI with Tailwind CSS
 
-### Twilio Integration
-- **Real-time messaging**: Send and receive messages via Twilio Conversations API
-- **Message synchronization**: Sync messages between local database and Twilio
-- **User management**: Automatic user creation and synchronization with Twilio
-- **Conversation management**: Create and manage conversations in Twilio
+## 📁 Project Structure
 
-## API Endpoints
-
-### Chat Management
-
-#### Create a new chat
-```http
-POST /api/chats
-Content-Type: application/json
-
-{
-  "participantIds": ["user1", "user2"],
-  "isPublic": false,
-  "attributes": "{}"
-}
+```
+phi-chats-v2/
+├── apps/
+│   ├── backend/                 # Node.js API server
+│   │   ├── src/
+│   │   │   ├── main.ts         # Server entry point
+│   │   │   ├── database.ts     # Database configuration
+│   │   │   ├── modules/        # Feature modules
+│   │   │   │   ├── channels/   # Channel management
+│   │   │   │   ├── chats/      # Chat functionality
+│   │   │   │   ├── messages/   # Message handling
+│   │   │   │   └── users/      # User management
+│   │   │   └── services/       # Business logic services
+│   │   └── project.json        # Nx project configuration
+│   └── frontend/               # React application
+│       ├── src/
+│       │   ├── main.tsx        # App entry point
+│       │   ├── modules/        # Feature modules
+│       │   │   ├── channels/   # Channel components & logic
+│       │   │   ├── chat/       # Chat interface
+│       │   │   ├── core/       # Core app components
+│       │   │   ├── users/      # User management
+│       │   │   └── ui/         # Reusable UI components
+│       │   └── styles.css      # Global styles
+│       └── project.json        # Nx project configuration
+├── prisma/
+│   ├── schema.prisma          # Database schema
+│   └── dev.db                 # SQLite database
+├── generated/                 # Generated files (Prisma client)
+├── package.json              # Root dependencies
+├── nx.json                   # Nx workspace configuration
+└── setup-twilio.js           # Twilio service setup script
 ```
 
-#### Get or create 1v1 chat between two users
-```http
-POST /api/chats/1v1
-Content-Type: application/json
+## 🛠️ Tech Stack
 
-{
-  "userId1": "user1",
-  "userId2": "user2"
-}
-```
+### Backend
+- **Node.js** with TypeScript
+- **Hono** - Fast web framework
+- **Prisma** - Database ORM
+- **SQLite** - Database (development)
+- **Twilio Conversations API** - Real-time messaging
 
-#### Ensure channel exists between two users (creates if doesn't exist)
-```http
-POST /api/chats/ensure-channel
-Content-Type: application/json
+### Frontend
+- **React 19** with TypeScript
+- **React Router** - Client-side routing
+- **Tailwind CSS** - Styling
+- **Radix UI** - Accessible components
+- **React Hook Form** - Form handling
+- **Axios** - HTTP client
 
-{
-  "userId1": "user1",
-  "userId2": "user2"
-}
-```
+### Development Tools
+- **Nx** - Monorepo build system
+- **Vite** - Build tool
+- **ESLint** - Code linting
+- **TypeScript** - Type safety
 
-#### Get chats for a user (sorted by last message date)
-```http
-GET /api/chats/user/:userId
-```
+## 📋 Prerequisites
 
-#### Get specific chat by ID
-```http
-GET /api/chats/:chatId
-```
+- Node.js (v18 or higher)
+- npm or yarn
+- Twilio account (for messaging functionality)
 
-#### Get users for a chat (excluding current user)
-```http
-GET /api/chats/:chatId/users/:userId
-```
+## 🔧 Setup Instructions
 
-### Message Management
+### 1. Clone and Install Dependencies
 
-#### Create a message
-```http
-POST /api/messages
-Content-Type: application/json
-
-{
-  "body": "Hello!",
-  "conversationId": "chat123",
-  "participantId": "participant123",
-  "attributes": "{}",
-  "media": null
-}
-```
-
-#### Get messages for a conversation
-```http
-GET /api/messages/conversation/:conversationId?limit=50&offset=0
-```
-
-#### Sync messages from Twilio
-```http
-POST /api/messages/conversation/:conversationId/sync-twilio
-```
-
-## Environment Variables
-
-### Twilio Configuration
-```env
-TWILIO_ACCOUNT_SID=your_account_sid
-TWILIO_AUTH_TOKEN=your_auth_token
-TWILIO_API_KEY=your_api_key
-TWILIO_API_SECRET=your_api_secret
-TWILIO_CONVERSATIONS_SERVICE_SID=your_service_sid
-```
-
-### Database
-```env
-DATABASE_URL="file:./dev.db"
-```
-
-## Key Features Explained
-
-### 1. Private 1-on-1 Chats
-- All 1-on-1 chats are created with `isPublic: false` by default
-- Chats are identified by a unique name format: `1v1_user1_user2`
-- Only the two participants can access the chat
-
-### 2. Smart User Ordering
-The `getChatsByUser` endpoint returns chats sorted by:
-1. **Last message date** (most recent first)
-2. **Creation date** (if no messages or same message time)
-
-This ensures users see their most active conversations first.
-
-### 3. Twilio Integration
-- **Automatic conversation creation**: When creating a chat, it's automatically created in Twilio
-- **Message synchronization**: Messages are sent to Twilio and synced back to local database
-- **User management**: Users are automatically created in Twilio when needed
-- **Error handling**: The system continues to work even if Twilio is unavailable
-
-### 4. Enhanced Chat Response
-When getting chats for a user, the response includes:
-- Chat details
-- Other participant information (for 1-on-1 chats)
-- Last message information
-- Proper sorting by activity
-
-## Usage Examples
-
-### Starting a 1-on-1 Chat
-```javascript
-// Get or create a 1-on-1 chat between two users
-const response = await fetch('/api/chats/1v1', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    userId1: 'user123',
-    userId2: 'user456'
-  })
-});
-
-const chat = await response.json();
-// Returns existing chat if found, or creates new one
-```
-
-### Ensuring a Channel Exists (Recommended)
-```javascript
-// This is the recommended way to start conversations
-const response = await fetch('/api/chats/ensure-channel', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    userId1: 'user123',
-    userId2: 'user456'
-  })
-});
-
-const result = await response.json();
-if (result.success) {
-  console.log('Channel created or found:', result.chat);
-} else {
-  console.error('Failed to create channel:', result.error);
-}
-```
-
-### Getting User's Chats (Sorted)
-```javascript
-// Get all 1-on-1 chats for a user, sorted by activity
-const response = await fetch('/api/chats/user/user123');
-const { chats } = await response.json();
-
-// Each chat includes:
-// - chat details
-// - otherParticipant (for 1-on-1 chats)
-// - last message information
-// - sorted by last message date, then creation date
-```
-
-### Sending a Message with Twilio Integration
-```javascript
-// Send a message (automatically sent to Twilio if configured)
-const response = await fetch('/api/messages', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    body: 'Hello from the app!',
-    conversationId: 'chat123',
-    participantId: 'participant123'
-  })
-});
-
-const message = await response.json();
-// Message is created locally and sent to Twilio
-```
-
-## Development
-
-### Running the Backend
 ```bash
-cd apps/backend
+git clone <repository-url>
+cd phi-chats-v2
 npm install
-npm run dev
 ```
 
-### Running the Frontend
+### 2. Environment Configuration
+
+Create a `.env` file in the root directory:
+
 ```bash
-cd apps/frontend
-npm install
-npm run dev
+# Database
+DATABASE_URL="file:./prisma/dev.db"
+
+# Twilio Configuration
+TWILIO_API_KEY=XXX
+TWILIO_API_SECRET=XXX
+TWILIO_ACCOUNT_SID=XXX
+TWILIO_AUTH_TOKEN=XXX
+TWILIO_CONVERSATIONS_SERVICE_SID=XXX
+
+
+# Server Configuration
+PORT=3001
+NODE_ENV=development
 ```
 
-### Database Setup
+### 3. Setup Twilio Service
+
+Run the Twilio setup script to create a Conversations service:
+
 ```bash
+node setup-twilio.js
+```
+
+This will create a Twilio Conversations service and provide you with the service SID to add to your `.env` file.
+
+### 4. Database Setup
+
+Initialize the database and generate Prisma client:
+
+```bash
+# Generate Prisma client
 npx prisma generate
+
+# Run database migrations
 npx prisma db push
+
+# (Optional) Open Prisma Studio to view/edit data
+npx prisma studio
 ```
 
-### Testing the API
+## 🚀 Running the Application
+
+### Development Mode
+
+Start both backend and frontend in development mode:
+
 ```bash
-# Test the channel creation API
-node test-channel-api.js
+# Start backend server
+nx serve backend
 
-# Make sure your backend is running on port 3001 first
+# In another terminal, start frontend
+nx serve frontend
 ```
 
-## Architecture
+Or run both simultaneously:
 
-The application uses a modular architecture with:
-- **Backend**: Node.js with Hono framework
-- **Database**: SQLite with Prisma ORM
-- **Twilio Integration**: Conversations API for real-time messaging
-- **Frontend**: React with TypeScript
+## 🌐 API Endpoints
 
-The system is designed to work both with and without Twilio, ensuring reliability and flexibility.
-# phi-chats
+The backend provides the following main endpoints:
+
+- `GET /api/users` - Get all users
+- `POST /api/users` - Create user
+- `GET /api/channels` - Get all channels
+- `POST /api/channels` - Create channel
+- `GET /api/channels/:id/messages` - Get channel messages
+- `POST /api/channels/:id/messages` - Send message
+
+## 🔐 Environment Variables
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `DATABASE_URL` | Database connection string | Yes |
+| `TWILIO_ACCOUNT_SID` | Twilio account identifier | Yes |
+| `TWILIO_AUTH_TOKEN` | Twilio authentication token | Yes |
+| `TWILIO_CONVERSATIONS_SERVICE_SID` | Twilio Conversations service SID | Yes |
+| `PORT` | Server port (default: 3001) | No |
+| `NODE_ENV` | Environment (development/production) | No |
+
+
+
+## 📦 Deployment
+
+### Backend Deployment
+1. Build the backend: `nx build backend`
+2. Set production environment variables
+3. Deploy the `dist/apps/backend` directory
+
+### Frontend Deployment
+1. Build the frontend: `nx build frontend`
+2. Deploy the `dist/apps/frontend` directory to a static hosting service
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 🆘 Troubleshooting
+
+### Common Issues
+
+1. **Database connection errors**: Ensure `DATABASE_URL` is set correctly
+2. **Twilio errors**: Verify your Twilio credentials and service SID
+3. **Build errors**: Clear Nx cache with `nx reset`
+4. **Port conflicts**: Change the `PORT` environment variable
+
+### Getting Help
+
+- Check the [Nx documentation](https://nx.dev/)
+- Review [Prisma documentation](https://www.prisma.io/docs/)
+- Consult [Twilio Conversations API docs](https://www.twilio.com/docs/conversations)

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  /* Light theme color palette */
+  --color-primary: #3b82f6; /* Blue 500 */
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f1f5f9; /* Slate 100 */
+  --color-secondary-foreground: #334155; /* Slate 700 */
+  --color-background: #ffffff;
+  --color-foreground: #0f172a; /* Slate 900 */
+  --color-muted: #f8fafc; /* Slate 50 */
+  --color-muted-foreground: #64748b; /* Slate 500 */
+  --color-accent: #f1f5f9; /* Slate 100 */
+  --color-accent-foreground: #334155; /* Slate 700 */
+  --color-border: #e2e8f0; /* Slate 200 */
+  --color-input: #ffffff;
+  --color-ring: #3b82f6; /* Blue 500 */
+  --color-destructive: #ef4444; /* Red 500 */
+  --color-destructive-foreground: #ffffff;
+  
+  /* Success and status colors */
+  --color-success: #10b981; /* Emerald 500 */
+  --color-success-foreground: #ffffff;
+  --color-warning: #f59e0b; /* Amber 500 */
+  --color-warning-foreground: #ffffff;
+  --color-info: #06b6d4; /* Cyan 500 */
+  --color-info-foreground: #ffffff;
+  
+  /* Chat-specific colors */
+  --color-chat-bg: #ffffff;
+  --color-chat-message-sent: #3b82f6; /* Blue 500 */
+  --color-chat-message-received: #f1f5f9; /* Slate 100 */
+  --color-chat-message-sent-text: #ffffff;
+  --color-chat-message-received-text: #334155; /* Slate 700 */
+  --color-online: #10b981; /* Emerald 500 */
+  --color-offline: #6b7280; /* Gray 500 */
+  
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  
+  /* Spacing and sizing */
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+/* Line clamp utilities */
+.line-clamp-1 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

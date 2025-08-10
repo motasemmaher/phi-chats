@@ -1,0 +1,29 @@
+npm warn cli npm v11.5.2 does not support Node.js v20.14.0. This version of npm supports the following node versions: `^20.17.0 || >=22.9.0`. You can find the latest version at https://nodejs.org/.
+prisma:info Starting a sqlite pool with 21 connections.
+✅ Database connected successfully
+🚀 Hono backend server starting on port 3001
+📡 Health check: http://localhost:3001/health
+🔗 API: http://localhost:3001/api
+📚 Database: SQLite with Prisma ORM
+💬 Twilio: ✅ Configured
+node:events:497
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1898:16)
+    at listenInCluster (node:net:1946:12)
+    at Server.listen (node:net:2044:7)
+    at serve (/Users/motasemsalem/Desktop/work/phi-chats/phi-chats-v2/phi-chats/node_modules/@hono/node-server/dist/index.js:597:10)
+    at startServer (/Users/motasemsalem/Desktop/work/phi-chats/phi-chats-v2/phi-chats/apps/backend/src/main.ts:217:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1925:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -48,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.14.0

@@ -1,0 +1,128 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model - Matches Twilio User Resource
+model User {
+  id          String   @id @default(cuid())
+  identity    String   @unique // Twilio identity (unique identifier)
+  friendlyName String  // Display name
+  avatarUrl   String?
+  isOnline    Boolean  @default(false)
+  isNotifiable Boolean @default(false)
+  attributes  String   @default("{}") // JSON string for metadata
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Twilio integration
+  twilioSid   String?  @unique // Twilio User SID (US...)
+  roleSid     String?  // Twilio Role SID (RL...)
+
+  // Relations
+  participations  Participant[]
+  createdChannels Conversation[] @relation("ChannelCreator")
+
+  @@map("users")
+}
+
+// Conversation model - Matches Twilio Conversation Resource
+model Conversation {
+  id          String            @id @default(cuid())
+  friendlyName String?          // Twilio friendlyName
+  uniqueName  String?           @unique // Twilio uniqueName
+  attributes  String            @default("{}") // JSON metadata
+  state       ConversationState @default(ACTIVE) // Twilio state
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  
+  // Relations
+  creatorId     String?
+  creator       User?         @relation("ChannelCreator", fields: [creatorId], references: [id])
+  participants  Participant[]
+  messages      Message[]
+
+  // Twilio integration - Required fields
+  twilioSid           String  @unique // Twilio Conversation SID (CH...)
+  chatServiceSid      String? // Twilio Chat Service SID (IS...)
+  messagingServiceSid String? // Twilio Messaging Service SID (MG...)
+
+  @@map("conversations")
+}
+
+// Participant model - Matches Twilio Participant Resource
+model Participant {
+  id             String       @id @default(cuid())
+  userId         String
+  conversationId String
+  identity       String?      // Twilio participant identity
+  attributes     String       @default("{}") // JSON metadata
+  roleSid        String?      // Twilio Role SID
+  joinedAt       DateTime     @default(now())
+  
+  // Read status tracking
+  lastReadMessageIndex Int?
+  lastReadTimestamp    DateTime?
+  
+  // Typing indicator
+  isTyping       Boolean      @default(false)
+  typingAt       DateTime?
+
+  // Relations
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  messages     Message[]    // Messages sent by this participant
+
+  // Twilio integration
+  twilioSid    String?      @unique // Twilio Participant SID (MB...)
+
+  @@unique([userId, conversationId])
+  @@map("participants")
+}
+
+// Message model - Matches Twilio Message Resource
+model Message {
+  id             String      @id @default(cuid())
+  body           String?     // Twilio message body
+  author         String?     // Twilio author field
+  attributes     String      @default("{}") // JSON metadata
+  index          Int         // Twilio message index in conversation
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime?   // null if never edited
+  
+  // Media support
+  media          Json?       // Twilio media array as JSON
+  
+  // Relations
+  conversationId String
+  participantId  String?     // null for system messages
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  participant    Participant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
+
+  // Twilio integration - Required
+  twilioSid      String      @unique // Twilio Message SID (IM...)
+  accountSid     String      // Twilio Account SID (AC...)
+
+  @@map("messages")
+}
+
+// Enums matching Twilio API
+enum ConversationState {
+  INITIALIZING
+  ACTIVE
+  INACTIVE
+  CLOSED
+}
+
+enum ParticipantRole {
+  ADMIN
+  MEMBER
+}
