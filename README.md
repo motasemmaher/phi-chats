@@ -89,7 +89,7 @@ npm install
 
 ### 2. Environment Configuration
 
-Create a `.env` file in the root directory:
+Create a `.env` file in the root directory for backend configuration:
 
 ```bash
 # Database
@@ -102,10 +102,16 @@ TWILIO_ACCOUNT_SID=XXX
 TWILIO_AUTH_TOKEN=XXX
 TWILIO_CONVERSATIONS_SERVICE_SID=XXX
 
-
 # Server Configuration
 PORT=3001
 NODE_ENV=development
+```
+
+Create a `.env` file in the `apps/frontend` directory for frontend configuration:
+
+```bash
+# API Configuration
+VITE_API_URL=http://localhost:3001
 ```
 
 ### 3. Setup Twilio Service
@@ -170,6 +176,12 @@ The backend provides the following main endpoints:
 | `TWILIO_CONVERSATIONS_SERVICE_SID` | Twilio Conversations service SID | Yes |
 | `PORT` | Server port (default: 3001) | No |
 | `NODE_ENV` | Environment (development/production) | No |
+
+### Frontend Environment Variables
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `VITE_API_URL` | Backend API URL | Yes |
 
 
 
